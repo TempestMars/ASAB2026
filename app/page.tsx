@@ -1,48 +1,48 @@
 type Recording = {
   title: string;
   eyebrow: string;
-  description: string;
-  note?: string;
-  duration: string;
+  description?: string;
   video: string;
   poster: string;
   tone: 'control' | 'spatial' | 'social' | 'kinematic';
   badge?: string;
 };
 
+const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? '';
+
+function publicAsset(path: string) {
+  return `${basePath}${path}`;
+}
+
 const treatments: Recording[] = [
   {
     title: 'Control',
-    eyebrow: 'Play environment',
-    description: 'Long–Evans partner · three layers · fixed layer heights',
-    duration: '20 s',
+    eyebrow: 'Control play environment',
+    description: 'Long–Evans partner · three layers · unlimited layer height',
     video: '/media/treatment-control.mp4',
     poster: '/media/treatment-control.jpg',
     tone: 'control',
   },
   {
-    title: 'Spatial',
+    title: 'Spatial-',
     eyebrow: 'Reduced spatial complexity',
-    description: 'Long–Evans partner · one layer · fixed layer height',
-    duration: '20 s',
+    description: 'Long–Evans partner · one layer · unlimited layer height',
     video: '/media/treatment-spatial.mp4',
     poster: '/media/treatment-spatial.jpg',
     tone: 'spatial',
   },
   {
-    title: 'Social',
+    title: 'social-',
     eyebrow: 'Altered social experience',
-    description: 'F-344 partner · three layers · fixed layer heights',
-    duration: '35 s',
+    description: 'F-344 partner · three layers · unlimited layer height',
     video: '/media/treatment-social.mp4',
     poster: '/media/treatment-social.jpg',
     tone: 'social',
   },
   {
-    title: 'Kinematic',
-    eyebrow: 'Altered movement experience',
+    title: 'Kinematic-',
+    eyebrow: 'Altered play repertoire',
     description: 'Long–Evans partner · three layers · 2.5 / 3 / 3.5 cm heights',
-    duration: '30 s',
     video: '/media/treatment-kinematic.mp4',
     poster: '/media/treatment-kinematic.jpg',
     tone: 'kinematic',
@@ -53,9 +53,7 @@ const memoryRecordings: Recording[] = [
   {
     title: 'Training',
     eyebrow: 'Hole-board task',
-    description: 'Daily training with fixed baited locations.',
-    note: 'Red circles identify the four baited locations.',
-    duration: '41 s',
+    description: 'Daily training with fixed baited locations. Red circles identify the four baited locations.',
     video: '/media/spatial-memory-training.mp4',
     poster: '/media/spatial-memory-training.jpg',
     tone: 'spatial',
@@ -64,9 +62,7 @@ const memoryRecordings: Recording[] = [
   {
     title: 'Testing',
     eyebrow: 'Recall / retention',
-    description: 'A testing trial after the retention interval.',
-    note: 'Red circles identify the same four baited locations.',
-    duration: '54 s',
+    description: 'A testing trial after the retention interval. Red circles identify the same four baited locations.',
     video: '/media/spatial-memory-testing.mp4',
     poster: '/media/spatial-memory-testing.jpg',
     tone: 'kinematic',
@@ -79,7 +75,6 @@ const socialRecordings: Recording[] = [
     title: 'Play',
     eyebrow: 'Social interaction',
     description: 'An example of play behaviour during the observation.',
-    duration: '16 s',
     video: '/media/allogrooming-play.mp4',
     poster: '/media/allogrooming-play.jpg',
     tone: 'social',
@@ -88,7 +83,6 @@ const socialRecordings: Recording[] = [
     title: 'Fighting',
     eyebrow: 'Social interaction',
     description: 'An example of fighting behaviour during the observation.',
-    duration: '10 s',
     video: '/media/allogrooming-fighting.mp4',
     poster: '/media/allogrooming-fighting.jpg',
     tone: 'kinematic',
@@ -103,25 +97,27 @@ function RecordingCard({ recording }: { recording: Recording }) {
           <p className="video-card__type">{recording.eyebrow}</p>
           <h3>{recording.title}</h3>
         </div>
-        <div className="badges">
-          {recording.badge ? <span className="badge badge--accent">{recording.badge}</span> : null}
-          <span className="badge">{recording.duration}</span>
-        </div>
+        {recording.badge ? (
+          <div className="badges">
+            <span className="badge badge--accent">{recording.badge}</span>
+          </div>
+        ) : null}
       </div>
       <video
         controls
         playsInline
         preload="none"
-        poster={recording.poster}
+        poster={publicAsset(recording.poster)}
         aria-label={`${recording.title} experiment recording`}
       >
-        <source src={recording.video} type="video/mp4" />
+        <source src={publicAsset(recording.video)} type="video/mp4" />
         Your browser does not support embedded video.
       </video>
-      <div className="video-card__copy">
-        <p>{recording.description}</p>
-        {recording.note ? <p className="recording-note">{recording.note}</p> : null}
-      </div>
+      {recording.description ? (
+        <div className="video-card__copy">
+          <p>{recording.description}</p>
+        </div>
+      ) : null}
     </article>
   );
 }
@@ -163,26 +159,21 @@ export default function Home() {
         </nav>
 
         <div className="hero__inner">
-          <p className="eyebrow">Conference poster · Sample recordings</p>
+          <p className="eyebrow">ASAB/ECBB 2026 Poster · Sample recordings</p>
           <h1>
-            How rats play matters
+            How to play matters:
             <span className="title-detail">
               <span className="spatial-text">spatial</span>,{' '}
               <span className="social-text">social</span>, and{' '}
-              <span className="kinematic-text">kinematic</span> aspects of play
+              <span className="kinematic-text">kinematic</span> aspects of play in rat development
             </span>
           </h1>
           <p className="authors">Quanxiao Liu &amp; Marek Špinka</p>
-          <p className="hero__summary">
-            Watch short examples from an experiment testing how distinct aspects of play
-            experience shape motor, cognitive, and social development in rats.
-          </p>
 
           <div className="hero__actions">
             <a className="primary-link" href="#treatments">
               Explore recordings <span aria-hidden="true">↓</span>
             </a>
-            <p><strong>9 silent videos</strong> · tap any image to play</p>
           </div>
         </div>
 
@@ -217,7 +208,7 @@ export default function Home() {
 
       <div className="paper-divider" aria-hidden="true" />
 
-      <section className="content-section" id="tasks">
+      <section className="content-section content-section--black" id="tasks">
         <SectionHeading
           number="02"
           kicker="Motor competence"
@@ -230,24 +221,15 @@ export default function Home() {
             recording={{
               title: 'Trial with slips',
               eyebrow: 'Beam-walking test',
-              description: 'A representative traversal from the motor-competence assessment.',
-              note: 'Watch the hind paws as the rat moves along the beam.',
-              duration: '10 s',
               video: '/media/beam-walking-slips.mp4',
               poster: '/media/beam-walking-slips.jpg',
               tone: 'control',
             }}
           />
-          <aside className="method-card">
-            <p className="section-kicker">Protocol at a glance</p>
-            <strong>5 trials</strong>
-            <p>Animals crossed the beam repeatedly. Slips per trial and fastest trial time were recorded.</p>
-            <div className="beam-line" aria-hidden="true"><span /></div>
-          </aside>
         </div>
       </section>
 
-      <section className="content-section content-section--tinted">
+      <section className="content-section content-section--tinted content-section--black">
         <SectionHeading
           number="03"
           kicker="Spatial memory"
@@ -265,7 +247,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="content-section">
+      <section className="content-section content-section--black">
         <SectionHeading
           number="04"
           kicker="Social behaviour"
@@ -284,13 +266,13 @@ export default function Home() {
           <h2>What the experiment suggests</h2>
           <div className="takeaway-grid">
             <p className="takeaway takeaway--kinematic">
-              <strong>Kinematic</strong> manipulation affected multiple developmental outcomes.
+              <strong>Kinematic-</strong> has a general effect on development.
             </p>
             <p className="takeaway takeaway--mixed">
-              <strong>Spatial</strong> and <strong>social</strong> manipulations produced domain-specific effects.
+              <strong>Spatial-</strong> and <strong>social-</strong> have domain-specific effects.
             </p>
             <p className="takeaway takeaway--control">
-              Male rats were more strongly affected by suboptimal play experience than female rats.
+              Males are more affected by suboptimal play experience than females.
             </p>
           </div>
         </div>
